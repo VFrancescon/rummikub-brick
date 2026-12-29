@@ -5,6 +5,10 @@ I love a good game of [Rummikub](https://rummikub.com/). What I don't love is wa
 
 But what are the chances that this happens?
 
+## Notes on what's up
+
+Currently, I am porting each struct to its own lib file, so that things are a bit more organised.
+
 ## Some actual background
 
 In rummikub, there are tiles numbered 1 through 13. Each tile can be one of 4 suits (Orange, Red, Blue, Black) and is repeated twice. Additionally, there are 2 wild-cards in the tile stack, for a total of 106 tiles.
