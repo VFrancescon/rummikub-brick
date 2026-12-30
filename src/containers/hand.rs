@@ -9,11 +9,15 @@ use crate::containers::tile::Tile;
 #[derive(Clone)]
 pub struct Hand {
     pub tiles: Vec<Tile>,
+    pub jokers: i32,
 }
 
 impl Hand {
     pub fn new() -> Hand {
-        Hand { tiles: Vec::new() }
+        Hand {
+            tiles: Vec::new(),
+            jokers: 0,
+        }
     }
 
     pub fn draw_tiles(&mut self, current_stack: &mut Stack, to_draw: usize) {
@@ -23,6 +27,10 @@ impl Hand {
 
         for _ in 0..to_draw {
             let curr_last = current_stack.tile_stack.last().unwrap();
+            if curr_last.value == u8::MAX {
+                // it is a joker
+                self.jokers += 1;
+            }
             self.tiles.push(curr_last.clone());
             current_stack.tile_stack.pop();
         }
@@ -71,7 +79,10 @@ mod tests {
             Tile::new(5, Suit::Red),
             Tile::new(1, Suit::Orange),
         ];
-        let mut hand = Hand { tiles: test_hand };
+        let mut hand = Hand {
+            tiles: test_hand,
+            jokers: 0,
+        };
         hand.sort_by_number();
         assert_eq!(
             hand.tiles,
@@ -92,7 +103,10 @@ mod tests {
             Tile::new(1, Suit::Red),
             Tile::new(1, Suit::Black),
         ];
-        let mut hand = Hand { tiles: test_hand };
+        let mut hand = Hand {
+            tiles: test_hand,
+            jokers: 0,
+        };
         hand.sort_by_suit();
         assert_eq!(
             hand.tiles,
@@ -118,7 +132,10 @@ mod tests {
             Tile::new(5, Suit::Orange),
             Tile::new(11, Suit::Orange),
         ];
-        let mut hand = Hand { tiles: test_hand };
+        let mut hand = Hand {
+            tiles: test_hand,
+            jokers: 0,
+        };
         hand.sort_by_number();
         hand.sort_by_suit();
 
@@ -135,5 +152,26 @@ mod tests {
                 Tile::new(1, Suit::Black),
             ]
         )
+    }
+
+    #[test]
+    fn draw_joker() {
+        let test_stack = vec![
+            Tile::new(1, Suit::Red),
+            Tile::new(2, Suit::Red),
+            Tile::new(3, Suit::Red),
+            Tile::new(u8::MAX, Suit::JokerB),
+            Tile::new(5, Suit::Red),
+            Tile::new(u8::MAX, Suit::JokerR),
+            Tile::new(10, Suit::Orange),
+            Tile::new(11, Suit::Orange),
+        ];
+        let mut stack = Stack {
+            tile_stack: test_stack,
+            num_tiles: 8,
+        };
+        let mut hand = Hand::new();
+        hand.draw_tiles(&mut stack, 8);
+        assert_eq!(hand.jokers, 2);
     }
 }
